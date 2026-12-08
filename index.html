@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pixel Bar – Nikola Werni Spezial</title>
+  <title>Pixel Bar – Nikola Wernli Spezial</title>
 
   <!-- Tailwind CSS für das responsive 3-Spalten-Layout -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -139,7 +139,7 @@
       PIXEL BAR MIXER
     </h1>
     <p class="text-lg sm:text-xl text-[#c7b8cc] mt-1">
-      Heute im Ausschank: Der legendäre <span class="text-[#f5b942]">Nikola Werni Spezial</span>
+      Heute im Ausschank: Der legendäre <span class="text-[#f5b942]">Nikola Wernli Spezial</span>
     </p>
   </header>
 
@@ -209,12 +209,12 @@
       </div>
     </section>
 
-    <!-- 3. RECHTE SEITENLEISTE: Zutaten für Nikola Werni Spezial -->
+    <!-- 3. RECHTE SEITENLEISTE: Zutaten für Nikola Wernli Spezial -->
     <aside class="lg:col-span-3 pixel-box p-4 min-h-[260px] flex flex-col justify-between">
       <div id="rezept-details" class="flex flex-col justify-between h-full gap-4">
         <div>
           <h2 id="rezept-titel" class="font-pixel text-xs sm:text-sm text-[#f5b942] leading-relaxed mb-2">
-            Nikola Werni Spezial
+            Nikola Wernli Spezial
           </h2>
 
           <div class="inline-block px-2.5 py-0.5 mb-4 bg-[#34253d] border-2 border-[#5c4566] text-lg text-[#e3d5eb] rounded">
@@ -236,16 +236,16 @@
 
   <!-- Fusszeile -->
   <footer class="max-w-7xl w-full mx-auto mt-5 text-center text-base text-[#7c6a85]">
-    Pixel-Art Cocktail-Mixer – Spezialedition für Nikola Werni
+    Pixel-Art Cocktail-Mixer – Spezialedition für Nikola Wernli
   </footer>
 
   <script>
     // =========================================================================
-    // 1. REZEPT-DATEN (genau 1 Cocktail: Nikola Werni Spezial)
+    // 1. REZEPT-DATEN (genau 1 Cocktail: Nikola Wernli Spezial)
     // =========================================================================
     const COCKTAIL = {
-      id: 'nikola-werni-spezial',
-      name: 'Nikola Werni Spezial',
+      id: 'nikola-Wernli-spezial',
+      name: 'Nikola Wernli Spezial',
       zutaten: [
         { id: 'eis',     name: 'Eis',            menge: 'Reichlich', farbe: '#d9f5ff' },
         { id: 'bacardi', name: 'Bacardi Rum',    menge: 'Grosszügig', farbe: '#eef6fa' },
@@ -785,7 +785,7 @@
     }
 
     // =========================================================================
-    // 7. INTERAKTIVER MIX-ABLAUF (Nikola Werni Spezial)
+    // 7. INTERAKTIVER MIX-ABLAUF (Nikola Wernli Spezial)
     // =========================================================================
     function setzeStatus(text) {
       document.getElementById('status-text').textContent = text;
@@ -1046,7 +1046,7 @@
     // 8. UI INITIALISIERUNG
     // =========================================================================
     function baueUI() {
-      // Linke Seitenleiste: genau 1 Eintrag ("Nikola Werni Spezial")
+      // Linke Seitenleiste: genau 1 Eintrag ("Nikola Wernli Spezial")
       const cocktailListe = document.getElementById('cocktail-liste');
       cocktailListe.innerHTML = '';
 
@@ -1058,7 +1058,7 @@
       `;
       btn.addEventListener('click', () => {
         if (!istAmMixen) {
-          setzeStatus('Nikola Werni Spezial ausgewählt – klicke auf "Mixen"!');
+          setzeStatus('Nikola Wernli Spezial ausgewählt – klicke auf "Mixen"!');
         }
       });
       cocktailListe.appendChild(btn);
