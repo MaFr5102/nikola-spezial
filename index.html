@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Bar – Nikola Werni Spezial</title>
+
+  <!-- Tailwind CSS für das responsive 3-Spalten-Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Retro Pixel-Fonts von Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #140e17;
+      --panel-bg: #221928;
+      --panel-border: #634a70;
+      --accent-gold: #f5b942;
+      --accent-orange: #ff5e2b;
+      --accent-green: #2ecc71;
+      --text-light: #f4ece1;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'VT323', monospace;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    /* Scharfe Pixel-Art-Darstellung ohne Weichzeichnung */
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Klassischer Pixel-Rahmen */
+    .pixel-box {
+      background-color: var(--panel-bg);
+      border: 4px solid var(--panel-border);
+      box-shadow:
+        inset -4px -4px 0px #150f19,
+        inset 4px 4px 0px #382942,
+        0 6px 0px #0a070c;
+      border-radius: 4px;
+    }
+
+    /* Pixel-Button mit Retro-3D-Effekt */
+    .pixel-btn {
+      font-family: 'Press Start 2P', monospace;
+      border: 3px solid #140e17;
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.35),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.25),
+        0 4px 0px #0a070c;
+      transition: transform 0.08s ease, filter 0.1s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: inset 3px 3px 0px rgba(0, 0, 0, 0.45);
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Auffälliges Pulsieren für den "Weitermixen"-Button */
+    @keyframes pulseGold {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow:
+          inset -3px -3px 0px rgba(0, 0, 0, 0.35),
+          inset 3px 3px 0px rgba(255, 255, 255, 0.3),
+          0 0 0 0 rgba(245, 185, 66, 0.75);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow:
+          inset -3px -3px 0px rgba(0, 0, 0, 0.35),
+          inset 3px 3px 0px rgba(255, 255, 255, 0.3),
+          0 0 0 10px rgba(245, 185, 66, 0);
+      }
+    }
+
+    .btn-weitermixen-aktiv {
+      animation: pulseGold 1.1s infinite;
+    }
+
+    /* Hervorhebung der aktuell verarbeiteten Zutat */
+    .zutat-aktiv {
+      background-color: rgba(245, 185, 66, 0.24) !important;
+      border-color: var(--accent-gold) !important;
+      color: #fff8e7;
+      transform: translateX(4px);
+    }
+
+    /* Hervorhebung des ausgewählten Cocktails links */
+    .cocktail-aktiv {
+      background-color: #3a2945 !important;
+      border-color: var(--accent-gold) !important;
+      color: var(--accent-gold) !important;
+    }
+
+    /* Festliches Banner-Einblenden im Finale */
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .finale-banner {
+      animation: popIn 0.45s ease-out forwards;
+    }
+  </style>
+</head>
+
+<body class="p-3 sm:p-5 flex flex-col justify-between">
+  <!-- Kopfzeile -->
+  <header class="max-w-7xl w-full mx-auto mb-4 text-center">
+    <h1 class="font-pixel text-base sm:text-xl md:text-2xl text-[#f5b942] tracking-wider drop-shadow-[0_3px_0_#000]">
+      PIXEL BAR MIXER
+    </h1>
+    <p class="text-lg sm:text-xl text-[#c7b8cc] mt-1">
+      Heute im Ausschank: Der legendäre <span class="text-[#f5b942]">Nikola Werni Spezial</span>
+    </p>
+  </header>
+
+  <!-- Hauptbereich: 3-Spalten-Layout -->
+  <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start flex-1">
+
+    <!-- 1. LINKE SEITENLEISTE: Cocktail-Liste (genau 1 Eintrag) -->
+    <aside class="lg:col-span-3 pixel-box p-4">
+      <h2 class="font-pixel text-xs text-[#f5b942] mb-4 pb-2 border-b-2 border-[#3e2f47]">
+        COCKTAILS
+      </h2>
+      <div id="cocktail-liste" class="flex flex-col gap-3">
+        <!-- Wird per JavaScript befüllt -->
+      </div>
+    </aside>
+
+    <!-- 2. MITTE: Pixel-Art Bar-Canvas, Statusanzeige & Aktions-Buttons -->
+    <section class="lg:col-span-6 flex flex-col gap-3">
+      <!-- Status-Balken -->
+      <div class="pixel-box px-4 py-2.5 flex items-center justify-between gap-2">
+        <span class="font-pixel text-[10px] text-[#f5b942] shrink-0">STATUS:</span>
+        <span id="status-text" class="text-xl sm:text-2xl text-[#f4ece1] truncate">
+          Bereit zum Mixen!
+        </span>
+      </div>
+
+      <!-- Canvas-Container mit festem Seitenverhältnis (5:3) -->
+      <div id="canvas-wrapper" class="pixel-box p-1.5 bg-[#120d14] w-full aspect-[5/3] relative overflow-hidden">
+        <canvas id="bar-canvas"></canvas>
+
+        <!-- Festliches Finale-Overlay direkt über dem Canvas -->
+        <div
+          id="finale-overlay"
+          class="hidden absolute inset-0 flex items-start justify-center pt-4 sm:pt-6 px-3 pointer-events-none"
+        >
+          <div class="finale-banner bg-[#1a1020]/90 border-4 border-[#f5b942] px-4 py-3 sm:px-6 sm:py-4 rounded shadow-[0_6px_0_#000] text-center max-w-[92%]">
+            <p class="font-pixel text-xs sm:text-base md:text-lg text-[#f5b942] leading-relaxed drop-shadow-[0_2px_0_#000]">
+              Alles Gute, Nikola &amp; zum Wohl!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zentrale Aktionsleiste unter dem Canvas -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button
+          id="mixen-btn"
+          class="pixel-btn px-6 py-3.5 bg-[#ff5e2b] text-white text-xs sm:text-sm tracking-wider rounded"
+        >
+          MIXEN
+        </button>
+
+        <button
+          id="weitermixen-btn"
+          class="hidden pixel-btn btn-weitermixen-aktiv px-6 py-3.5 bg-[#f5b942] text-[#140e17] text-xs sm:text-sm tracking-wider rounded"
+        >
+          WEITERMIXEN!
+        </button>
+
+        <button
+          id="nochmal-btn"
+          class="hidden pixel-btn px-6 py-3.5 bg-[#2ecc71] text-[#140e17] text-xs sm:text-sm tracking-wider rounded"
+        >
+          NOCHMAL MIXEN
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. RECHTE SEITENLEISTE: Zutaten für Nikola Werni Spezial -->
+    <aside class="lg:col-span-3 pixel-box p-4 min-h-[260px] flex flex-col justify-between">
+      <div id="rezept-details" class="flex flex-col justify-between h-full gap-4">
+        <div>
+          <h2 id="rezept-titel" class="font-pixel text-xs sm:text-sm text-[#f5b942] leading-relaxed mb-2">
+            Nikola Werni Spezial
+          </h2>
+
+          <div class="inline-block px-2.5 py-0.5 mb-4 bg-[#34253d] border-2 border-[#5c4566] text-lg text-[#e3d5eb] rounded">
+            Typ: <span class="text-[#f5b942]">Spezial-Longdrink</span>
+          </div>
+
+          <h3 class="font-pixel text-[10px] text-[#c7b8cc] mb-2">ZUTATEN:</h3>
+          <ul id="zutaten-liste" class="flex flex-col gap-2 text-xl">
+            <!-- Wird dynamisch befüllt -->
+          </ul>
+        </div>
+
+        <div class="text-base text-[#b6a3bf] border-t-2 border-[#3e2f47] pt-3 leading-snug">
+          Tipp: Klicke auf <span class="text-[#ff5e2b]">MIXEN</span> und achte auf den Spezial-Schritt!
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Fusszeile -->
+  <footer class="max-w-7xl w-full mx-auto mt-5 text-center text-base text-[#7c6a85]">
+    Pixel-Art Cocktail-Mixer – Spezialedition für Nikola Werni
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. REZEPT-DATEN (genau 1 Cocktail: Nikola Werni Spezial)
+    // =========================================================================
+    const COCKTAIL = {
+      id: 'nikola-werni-spezial',
+      name: 'Nikola Werni Spezial',
+      zutaten: [
+        { id: 'eis',     name: 'Eis',            menge: 'Reichlich', farbe: '#d9f5ff' },
+        { id: 'bacardi', name: 'Bacardi Rum',    menge: 'Grosszügig', farbe: '#eef6fa' },
+        { id: 'cola',    name: 'Cola',           menge: '1 Spritzer', farbe: '#3d1c0c' },
+        { id: 'limette', name: '1 Limettenstück', menge: '1 Stk.',    farbe: '#5cd647' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. CANVAS-SETUP (Internes Pixel-Raster 240x144 für knackige Pixel-Art)
+    // =========================================================================
+    const PIXEL_W = 240;
+    const PIXEL_H = 144;
+
+    const canvas = document.getElementById('bar-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    const pixelCanvas = document.createElement('canvas');
+    pixelCanvas.width = PIXEL_W;
+    pixelCanvas.height = PIXEL_H;
+    const pCtx = pixelCanvas.getContext('2d');
+
+    function passeCanvasAn() {
+      const rect = wrapper.getBoundingClientRect();
+      canvas.width = Math.max(240, Math.floor(rect.width - 12));
+      canvas.height = Math.max(144, Math.floor(rect.height - 12));
+      ctx.imageSmoothingEnabled = false;
+      zeichneSzene();
+    }
+
+    // =========================================================================
+    // 3. SZENEN-ZUSTAND (Alle animierbaren Objekte auf dem Tresen)
+    // =========================================================================
+    let istAmMixen = false;
+    let warteAufWeitermixen = false;
+    let weitermixenResolve = null;
+    let konfettiAktiv = false;
+    let konfettiAnimId = null;
+
+    const szene = {
+      // Hohes Longdrink-Glas im Fokus (Mitte-Rechts)
+      glas: {
+        x: 132,
+        y: 102,
+        w: 22,
+        h: 40,
+        fuellstand: 0,       // 0.0 bis 1.0
+        farbe: '#e8f4fa',    // Startet klar (Bacardi), wird später leicht bernsteinfarben
+        wackelX: 0,
+        eisWuerfel: [],      // Bereits gelandete Eiswürfel im Glas
+        limette: false,
+        limetteYOffset: 0
+      },
+
+      // Fallender Eiswürfel (während Phase 1)
+      fallendesEis: { sichtbar: false, x: 132, y: 40, rot: 0 },
+
+      // Bacardi-Rum-Flasche (steht links-mitte auf dem Tisch, hebt ab zum Giessen)
+      bacardi: { x: 82, y: 98, winkel: 0, aktiv: false },
+
+      // Cola-Flasche (steht rechts neben dem Glas, hebt ab für den winzigen Spritzer)
+      cola: { x: 186, y: 99, winkel: 0, aktiv: false },
+
+      // Limetten-Animation (fliegt vom Teller an den Glasrand)
+      fliegendeLimette: { sichtbar: false, x: 214, y: 112 },
+
+      // Flüssigkeitsstrahl / Tropfen
+      strahl: { sichtbar: false, x1: 0, y1: 0, x2: 0, y2: 0, farbe: '#ffffff', duenn: false },
+
+      // Kurze Einblendung im Canvas (z. B. "1/4: Bacardi nachschenken...")
+      infoBanner: '',
+
+      // Konfetti-Partikel für das Finale
+      konfetti: []
+    };
+
+    // Setzt die gesamte Bar-Szene auf Anfang zurück
+    function resetSzene() {
+      stoppeKonfetti();
+      document.getElementById('finale-overlay').classList.add('hidden');
+
+      szene.glas = {
+        x: 132,
+        y: 102,
+        w: 22,
+        h: 40,
+        fuellstand: 0,
+        farbe: '#e6f4fa',
+        wackelX: 0,
+        eisWuerfel: [],
+        limette: false,
+        limetteYOffset: 0
+      };
+      szene.fallendesEis = { sichtbar: false, x: 132, y: 40, rot: 0 };
+      szene.bacardi = { x: 82, y: 98, winkel: 0, aktiv: false };
+      szene.cola = { x: 186, y: 99, winkel: 0, aktiv: false };
+      szene.fliegendeLimette = { sichtbar: false, x: 214, y: 112 };
+      szene.strahl = { sichtbar: false, x1: 0, y1: 0, x2: 0, y2: 0, farbe: '#ffffff', duenn: false };
+      szene.infoBanner = '';
+      szene.konfetti = [];
+
+      markiereZutat(-1);
+      zeichneSzene();
+    }
+
+    // =========================================================================
+    // 4. HILFSFUNKTIONEN FÜR ANIMATIONEN (async / await)
+    // =========================================================================
+    function warte(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function animiere(dauerMs, updateFn) {
+      return new Promise((resolve) => {
+        const start = performance.now();
+        function schritt(jetzt) {
+          const t = Math.min(1, (jetzt - start) / dauerMs);
+          updateFn(t);
+          zeichneSzene();
+          if (t < 1) {
+            requestAnimationFrame(schritt);
+          } else {
+            resolve();
+          }
+        }
+        requestAnimationFrame(schritt);
+      });
+    }
+
+    function ease(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function mischeFarben(hex1, hex2, gewicht2) {
+      const c1 = parseInt(hex1.slice(1), 16);
+      const c2 = parseInt(hex2.slice(1), 16);
+      const r = Math.round(((c1 >> 16) & 255) * (1 - gewicht2) + ((c2 >> 16) & 255) * gewicht2);
+      const g = Math.round(((c1 >> 8) & 255) * (1 - gewicht2) + ((c2 >> 8) & 255) * gewicht2);
+      const b = Math.round((c1 & 255) * (1 - gewicht2) + (c2 & 255) * gewicht2);
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    // =========================================================================
+    // 5. DETAILLIERTE PIXEL-ART ZEICHENFUNKTIONEN (240x144)
+    // =========================================================================
+    function px(x, y, w, h, farbe) {
+      pCtx.fillStyle = farbe;
+      pCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    // Hintergrund: Warme Barwand, Holzregale mit Flaschen-Silhouetten & Gläsern, Holztresen
+    function zeichneHintergrund() {
+      // Grundwand
+      px(0, 0, PIXEL_W, 96, '#1d121c');
+
+      // Vertikale Holz-Wandpaneele
+      for (let x = 0; x < PIXEL_W; x += 24) {
+        px(x, 0, 1, 96, '#140c14');
+        px(x + 1, 0, 1, 96, '#261824');
+      }
+
+      // Warmes, gestuftes Bar-Licht im Zentrum (Retro-Glow)
+      px(36, 6, 168, 84, '#291922');
+      px(58, 12, 124, 72, '#362128');
+      px(84, 20, 72, 54, '#452a2e');
+
+      // Kleine hängende Bar-Lampen oben
+      [60, 120, 180].forEach((lx) => {
+        px(lx, 0, 2, 8, '#0f0a0f');
+        px(lx - 5, 8, 12, 4, '#5e3c28');
+        px(lx - 3, 12, 8, 2, '#ffdb8a');
+        px(lx - 1, 14, 4, 2, 'rgba(255, 220, 130, 0.35)');
+      });
+
+      // Oberes Regalbrett
+      px(10, 40, 220, 4, '#59321f');
+      px(10, 44, 220, 2, '#331a0f');
+
+      // Unteres Regalbrett
+      px(10, 72, 220, 4, '#59321f');
+      px(10, 76, 220, 2, '#331a0f');
+
+      // Flaschen-Silhouetten auf oberem Regal
+      const obereFlaschen = [
+        { x: 18, h: 19, c: '#30593d', e: '#e8d8b5' },
+        { x: 30, h: 22, c: '#9e3e1c', e: '#f5e8cc' },
+        { x: 43, h: 18, c: '#6e1d27', e: '#d9a441' },
+        { x: 56, h: 21, c: '#29576b', e: '#ffffff' },
+        { x: 74, h: 20, c: '#7d4d1b', e: '#f0dec0' },
+        { x: 158, h: 21, c: '#2d5c3e', e: '#f2e4c4' },
+        { x: 172, h: 19, c: '#a8471e', e: '#ffffff' },
+        { x: 186, h: 22, c: '#542130', e: '#f0c75e' },
+        { x: 200, h: 18, c: '#32635c', e: '#e0f2ef' },
+        { x: 214, h: 20, c: '#8c3b19', e: '#f5e4c4' }
+      ];
+      obereFlaschen.forEach((f) => {
+        px(f.x, 40 - f.h + 6, 8, f.h - 6, f.c);
+        px(f.x + 2, 40 - f.h, 4, 6, f.c);
+        px(f.x + 2, 40 - f.h - 2, 4, 2, '#c9a36b');
+        px(f.x + 1, 40 - Math.floor(f.h / 2), 6, 4, f.e);
+        px(f.x + 1, 40 - f.h + 7, 1, f.h - 9, 'rgba(255,255,255,0.2)');
+      });
+
+      // Deko-Gläser & Flaschen auf unterem Regal
+      [20, 32, 44].forEach((gx) => {
+        px(gx, 60, 7, 12, 'rgba(190, 225, 240, 0.22)');
+        px(gx, 60, 1, 12, 'rgba(210, 235, 250, 0.45)');
+        px(gx + 6, 60, 1, 12, 'rgba(210, 235, 250, 0.45)');
+        px(gx, 71, 7, 1, 'rgba(210, 235, 250, 0.55)');
+      });
+      [194, 206, 218].forEach((gx) => {
+        px(gx + 2, 65, 2, 7, 'rgba(210, 235, 250, 0.4)');
+        px(gx, 71, 6, 1, 'rgba(210, 235, 250, 0.5)');
+        px(gx - 1, 59, 8, 6, 'rgba(190, 225, 240, 0.25)');
+      });
+
+      // Holztresen (Tischfläche)
+      px(0, 96, PIXEL_W, 3, '#9c603c');    // Helle Tischkante
+      px(0, 99, PIXEL_W, 45, '#6e3e24');   // Haupt-Holzfläche
+      px(0, 138, PIXEL_W, 6, '#4d2917');   // Dunkle Vorderkante
+
+      // Holzmaserung
+      px(0, 108, PIXEL_W, 1, '#59301a');
+      px(0, 122, PIXEL_W, 1, '#59301a');
+      px(14, 103, 42, 1, '#7d482b');
+      px(98, 114, 56, 1, '#7d482b');
+      px(176, 104, 44, 1, '#7d482b');
+      px(36, 129, 64, 1, '#59301a');
+      px(142, 131, 52, 1, '#7d482b');
+    }
+
+    // Deko-Barausrüstung links: Shaker Tin, Sieb & Eiswürfel-Behälter
+    function zeichneBarAusruestung() {
+      // 1) Shaker Tin ganz links (x=20, y=90)
+      px(12, 114, 18, 3, 'rgba(0,0,0,0.35)'); // Schatten
+      px(13, 84, 16, 30, '#2a3038');          // Umriss
+      px(14, 85, 14, 28, '#9aa8b8');          // Körper
+      px(15, 85, 11, 28, '#b8c6d4');
+      px(16, 86, 3, 26, '#e6eff7');           // Glanz
+      px(17, 86, 1, 26, '#ffffff');
+      px(25, 86, 3, 26, '#6e7c8c');           // Schatten rechts
+      px(14, 84, 14, 2, '#5a6673');           // Öffnung
+
+      // 2) Sieb (Hawthorne Strainer) vor dem Shaker (x=36, y=118)
+      px(31, 122, 16, 2, 'rgba(0,0,0,0.35)');
+      px(30, 119, 8, 2, '#9aa8b8');           // Griff
+      px(30, 119, 8, 1, '#dce6f0');
+      px(38, 116, 9, 7, '#b8c6d4');           // Siebkopf
+      px(39, 115, 7, 9, '#9aa8b8');
+      px(40, 117, 5, 5, '#dce6f0');
+      px(41, 118, 1, 1, '#49535e');           // Löcher
+      px(43, 118, 1, 1, '#49535e');
+      px(42, 120, 1, 1, '#49535e');
+
+      // 3) Eiswürfel-Behälter (x=54, y=102)
+      px(46, 113, 18, 3, 'rgba(0,0,0,0.35)');
+      // Eiswürfel oben herausragend
+      px(48, 96, 5, 5, '#d9f5ff');
+      px(54, 95, 5, 5, '#bcebff');
+      px(51, 98, 5, 4, '#ffffff');
+      // Metall-Kübel
+      px(47, 99, 16, 15, '#2a3038');
+      px(48, 100, 14, 13, '#8899ab');
+      px(49, 100, 10, 13, '#aebfd1');
+      px(50, 101, 2, 11, '#eef6fc');
+      px(47, 100, 16, 2, '#d8e4f0');          // Oberer Rand
+
+      // 4) Kleiner Teller mit Limettenstücken ganz rechts (x=214, y=116)
+      px(205, 119, 22, 3, 'rgba(0,0,0,0.35)');
+      px(205, 116, 22, 4, '#d8e0e8');         // Teller
+      px(207, 117, 18, 2, '#f4f8fc');
+      // Limettenstücke auf dem Teller
+      px(209, 112, 6, 5, '#2b8a24');
+      px(210, 113, 4, 3, '#7ae65a');
+      px(216, 113, 6, 4, '#2b8a24');
+      px(217, 114, 4, 2, '#7ae65a');
+    }
+
+    // Bacardi-Rum-Flasche (mit weissem Etikett und kleinem roten Fledermaus-Symbol)
+    function zeichneBacardiFlasche() {
+      const b = szene.bacardi;
+      pCtx.save();
+      pCtx.translate(Math.round(b.x), Math.round(b.y));
+      pCtx.rotate(b.winkel);
+
+      // Schatten nur wenn sie auf dem Tisch steht
+      if (!b.aktiv) {
+        px(-8, 18, 16, 3, 'rgba(0,0,0,0.35)');
+      }
+
+      // Flaschenkörper (klares Glas mit hellem Rum)
+      px(-8, -10, 16, 28, '#232b30');         // Umriss
+      px(-7, -9, 14, 26, '#c9e0e8');          // Klarglas
+      px(-6, -8, 12, 24, '#e6f3f7');          // Heller Rum
+      px(-5, -8, 2, 22, '#ffffff');           // Glanz
+
+      // Charakteristisches weisses Bacardi-Etikett
+      px(-6, -3, 12, 13, '#ffffff');
+      px(-6, -3, 12, 1, '#d4af37');           // Goldrand oben
+      px(-6, 9, 12, 1, '#d4af37');            // Goldrand unten
+      // Kleines rotes Symbol (Fledermaus-Andeutung)
+      px(-2, -1, 4, 3, '#c41e1e');
+      px(-1, 0, 2, 1, '#1a121c');
+      // Text-Linien auf dem Etikett
+      px(-4, 4, 8, 1, '#222222');
+      px(-3, 6, 6, 1, '#666666');
+
+      // Flaschenhals & roter/goldener Verschluss
+      px(-4, -20, 8, 11, '#232b30');
+      px(-3, -19, 6, 10, '#dceef5');
+      px(-3, -24, 6, 5, '#c41e1e');           // Roter Deckel / Halsband
+      px(-2, -24, 2, 4, '#ff5959');
+
+      pCtx.restore();
+    }
+
+    // Cola-Flasche (dunkle Flüssigkeit, rotes Etikett)
+    function zeichneColaFlasche() {
+      const c = szene.cola;
+      pCtx.save();
+      pCtx.translate(Math.round(c.x), Math.round(c.y));
+      pCtx.rotate(c.winkel);
+
+      if (!c.aktiv) {
+        px(-7, 17, 14, 3, 'rgba(0,0,0,0.35)');
+      }
+
+      // Flaschenkörper
+      px(-7, -8, 14, 25, '#170d0a');          // Umriss
+      px(-6, -7, 12, 23, '#33150b');          // Dunkle Cola
+      px(-5, -6, 2, 20, '#592917');           // Glanz
+
+      // Rotes Cola-Etikett mit weisser Welle
+      px(-6, -1, 12, 9, '#d61c1c');
+      px(-4, 2, 8, 2, '#ffffff');
+      px(-2, 4, 5, 1, '#ffffff');
+
+      // Flaschenhals & roter Deckel
+      px(-3, -17, 6, 10, '#170d0a');
+      px(-2, -16, 4, 9, '#4a2012');
+      px(-3, -20, 6, 3, '#d61c1c');
+      px(-2, -20, 2, 2, '#ff6666');
+
+      pCtx.restore();
+    }
+
+    // Hohes Longdrink-Glas im Fokus (Mitte)
+    function zeichneLongdrinkGlas() {
+      const g = szene.glas;
+      const gx = Math.round(g.x + g.wackelX);
+      const gy = Math.round(g.y);
+      const halbW = Math.floor(g.w / 2);
+
+      // Schatten auf dem Tisch
+      px(gx - halbW - 1, gy + 19, g.w + 2, 3, 'rgba(0,0,0,0.4)');
+
+      // Glas-Hintergrund (leicht transparent)
+      px(gx - halbW, gy - 20, g.w, 38, 'rgba(180, 225, 245, 0.18)');
+
+      // Flüssigkeit im Glas
+      if (g.fuellstand > 0.01) {
+        const maxH = 33;
+        const fuellH = Math.max(2, Math.round(g.fuellstand * maxH));
+        const yOben = gy + 16 - fuellH;
+        px(gx - halbW + 2, yOben, g.w - 4, fuellH, g.farbe);
+        // Helle Oberfläche oben
+        px(gx - halbW + 2, yOben, g.w - 4, 1, 'rgba(255,255,255,0.45)');
+      }
+
+      // Eiswürfel im Glas
+      g.eisWuerfel.forEach((eis) => {
+        const ex = gx + eis.dx;
+        const ey = gy + eis.dy;
+        px(ex, ey, 6, 6, 'rgba(215, 245, 255, 0.82)');
+        px(ex + 1, ey + 1, 4, 4, 'rgba(240, 252, 255, 0.9)');
+        px(ex + 1, ey + 1, 2, 1, '#ffffff');
+      });
+
+      // Glas-Umriss & dicker Glasboden
+      px(gx - halbW, gy - 20, 2, 38, '#a6cce0');     // Linke Wand
+      px(gx + halbW - 2, gy - 20, 2, 38, '#a6cce0'); // Rechte Wand
+      px(gx - halbW, gy + 15, g.w, 4, '#cbe6f5');    // Dicker Boden
+      px(gx - halbW + 2, gy + 16, g.w - 4, 2, '#e6f5fc');
+
+      // Glas-Glanzstreifen links
+      px(gx - halbW + 3, gy - 17, 1, 30, 'rgba(255,255,255,0.65)');
+      px(gx + halbW - 4, gy - 15, 1, 24, 'rgba(255,255,255,0.25)');
+
+      // Limettenstück am Glasrand (nach Phase 4)
+      if (g.limette) {
+        const lx = gx + halbW - 4;
+        const ly = gy - 24 + Math.round(g.limetteYOffset);
+        px(lx, ly, 9, 8, '#1f7a19');       // Dunkelgrüne Schale
+        px(lx + 1, ly + 1, 7, 6, '#5cd647'); // Limetten-Fruchtfleisch
+        px(lx + 2, ly + 2, 5, 4, '#a6f783'); // Heller Kern
+        px(lx + 4, ly + 1, 1, 6, '#d9ffc7'); // Segment-Linie
+      }
+    }
+
+    // Fallender Eiswürfel
+    function zeichneFallendesEis() {
+      const e = szene.fallendesEis;
+      if (!e.sichtbar) return;
+      px(e.x - 3, e.y - 3, 6, 6, '#d6f4ff');
+      px(e.x - 2, e.y - 2, 4, 4, '#ffffff');
+    }
+
+    // Fliegende Limette (während Phase 4)
+    function zeichneFliegendeLimette() {
+      const l = szene.fliegendeLimette;
+      if (!l.sichtbar) return;
+      px(l.x, l.y, 9, 8, '#1f7a19');
+      px(l.x + 1, l.y + 1, 7, 6, '#5cd647');
+      px(l.x + 2, l.y + 2, 5, 4, '#a6f783');
+    }
+
+    // Flüssigkeitsstrahl beim Giessen
+    function zeichneStrahl() {
+      const st = szene.strahl;
+      if (!st.sichtbar) return;
+      const schritte = 18;
+      const breite = st.duenn ? 1 : 2;
+      for (let i = 0; i <= schritte; i++) {
+        const t = i / schritte;
+        const x = st.x1 + (st.x2 - st.x1) * t;
+        const y = st.y1 + (st.y2 - st.y1) * (t * t * 0.55 + t * 0.45);
+        px(x, y, breite, 2, st.farbe);
+      }
+    }
+
+    // Konfetti-Partikel
+    function zeichneKonfetti() {
+      szene.konfetti.forEach((k) => {
+        px(k.x, k.y, k.w, k.h, k.farbe);
+      });
+    }
+
+    // Haupt-Render-Funktion
+    function zeichneSzene() {
+      // 1. Pixel-Welt auf 240x144 zeichnen
+      zeichneHintergrund();
+      zeichneBarAusruestung();
+      zeichneLongdrinkGlas();
+      zeichneFallendesEis();
+      zeichneStrahl();
+      zeichneBacardiFlasche();
+      zeichneColaFlasche();
+      zeichneFliegendeLimette();
+      zeichneKonfetti();
+
+      // 2. Scharf auf das sichtbare Canvas hochskalieren
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(pixelCanvas, 0, 0, canvas.width, canvas.height);
+
+      // 3. Optionales Info-Banner direkt im Canvas (z. B. beim 4x Nachschenken)
+      if (szene.infoBanner) {
+        const fontSize = Math.max(10, Math.round(canvas.width * 0.023));
+        ctx.font = `${fontSize}px "Press Start 2P", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const textW = ctx.measureText(szene.infoBanner).width;
+        const padX = 14;
+        const boxH = fontSize + 14;
+        const cx = canvas.width / 2;
+        const cy = Math.round(canvas.height * 0.16);
+
+        ctx.fillStyle = 'rgba(20, 14, 23, 0.92)';
+        ctx.fillRect(cx - textW / 2 - padX, cy - boxH / 2, textW + padX * 2, boxH);
+        ctx.strokeStyle = '#f5b942';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(cx - textW / 2 - padX, cy - boxH / 2, textW + padX * 2, boxH);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(szene.infoBanner, cx, cy + 1);
+      }
+    }
+
+    // =========================================================================
+    // 6. KONFETTI-PARTIKELSYSTEM (Fontäne aus dem Glas)
+    // =========================================================================
+    const KONFETTI_FARBEN = ['#ff4d4d', '#f5b942', '#2ecc71', '#38bdf8', '#e879f9', '#ffffff', '#ff8533'];
+
+    function starteKonfetti() {
+      konfettiAktiv = true;
+      szene.konfetti = [];
+
+      // 95 bunte Pixel-Konfettis, die fontänenartig aus dem Glas schiessen
+      for (let i = 0; i < 95; i++) {
+        const winkel = -Math.PI / 2 + (Math.random() - 0.5) * 1.15;
+        const speed = 1.6 + Math.random() * 2.8;
+        szene.konfetti.push({
+          x: szene.glas.x + (Math.random() - 0.5) * 10,
+          y: szene.glas.y - 18,
+          vx: Math.cos(winkel) * speed,
+          vy: Math.sin(winkel) * speed - 0.6,
+          w: Math.random() > 0.4 ? 2 : 3,
+          h: Math.random() > 0.4 ? 2 : 1,
+          farbe: KONFETTI_FARBEN[i % KONFETTI_FARBEN.length],
+          drall: (Math.random() - 0.5) * 0.08
+        });
+      }
+
+      function konfettiLoop() {
+        if (!konfettiAktiv) return;
+
+        szene.konfetti.forEach((k) => {
+          k.vy += 0.055; // Schwerkraft
+          k.vx *= 0.992; // Leichter Luftwiderstand
+          k.x += k.vx + Math.sin(k.y * 0.15) * 0.25;
+          k.y += k.vy;
+
+          // Wenn ein Konfetti unten rausfällt, oben sanft wieder nachrieseln lassen
+          if (k.y > PIXEL_H + 4) {
+            k.y = -4;
+            k.x = Math.random() * PIXEL_W;
+            k.vy = 0.4 + Math.random() * 0.8;
+            k.vx = (Math.random() - 0.5) * 0.5;
+          }
+        });
+
+        zeichneSzene();
+        konfettiAnimId = requestAnimationFrame(konfettiLoop);
+      }
+
+      konfettiLoop();
+    }
+
+    function stoppeKonfetti() {
+      konfettiAktiv = false;
+      if (konfettiAnimId) {
+        cancelAnimationFrame(konfettiAnimId);
+        konfettiAnimId = null;
+      }
+    }
+
+    // =========================================================================
+    // 7. INTERAKTIVER MIX-ABLAUF (Nikola Werni Spezial)
+    // =========================================================================
+    function setzeStatus(text) {
+      document.getElementById('status-text').textContent = text;
+    }
+
+    function markiereZutat(index) {
+      document.querySelectorAll('#zutaten-liste li').forEach((li, i) => {
+        li.classList.toggle('zutat-aktiv', i === index);
+      });
+    }
+
+    // Hilfsfunktion: Bacardi-Flasche anheben, kippen, giessen, kurz aufrichten
+    async function giesseBacardi(zielFuellstand, dauerGiessenMs) {
+      const startFuell = szene.glas.fuellstand;
+      const giessX = szene.glas.x - 24;
+      const giessY = szene.glas.y - 34;
+
+      // Flasche zum Glas bewegen (falls noch auf dem Tisch)
+      if (!szene.bacardi.aktiv) {
+        szene.bacardi.aktiv = true;
+        const origX = szene.bacardi.x;
+        const origY = szene.bacardi.y;
+        await animiere(450, (t) => {
+          const e = ease(t);
+          szene.bacardi.x = origX + (giessX - origX) * e;
+          szene.bacardi.y = origY + (giessY - origY) * e - Math.sin(t * Math.PI) * 8;
+        });
+      }
+
+      // Flasche kippen
+      await animiere(240, (t) => {
+        szene.bacardi.winkel = ease(t) * 2.0;
+      });
+
+      // Rum-Strahl giessen
+      szene.strahl = {
+        sichtbar: true,
+        x1: giessX + 20,
+        y1: giessY - 7,
+        x2: szene.glas.x,
+        y2: szene.glas.y + 8,
+        farbe: '#e6f5fc',
+        duenn: false
+      };
+
+      await animiere(dauerGiessenMs, (t) => {
+        szene.glas.fuellstand = startFuell + (zielFuellstand - startFuell) * t;
+      });
+
+      szene.strahl.sichtbar = false;
+
+      // Kurz aufrichten zwischen den Schüben
+      await animiere(220, (t) => {
+        szene.bacardi.winkel = 2.0 * (1 - ease(t));
+      });
+    }
+
+    // Stellt die Bacardi-Flasche zurück auf den Tisch
+    async function stelleBacardiZurueck() {
+      const startX = szene.bacardi.x;
+      const startY = szene.bacardi.y;
+      await animiere(450, (t) => {
+        const e = ease(t);
+        szene.bacardi.x = startX + (82 - startX) * e;
+        szene.bacardi.y = startY + (98 - startY) * e;
+      });
+      szene.bacardi.aktiv = false;
+      zeichneSzene();
+    }
+
+    // Wartet auf den Klick des Users auf "Weitermixen!"
+    function warteAufWeitermixenKlick() {
+      return new Promise((resolve) => {
+        warteAufWeitermixen = true;
+        weitermixenResolve = resolve;
+        document.getElementById('weitermixen-btn').classList.remove('hidden');
+      });
+    }
+
+    // Haupt-Ablauf beim Klick auf "Mixen"
+    async function starteMixAblauf() {
+      if (istAmMixen) return;
+      istAmMixen = true;
+
+      // Buttons steuern
+      document.getElementById('mixen-btn').classList.add('hidden');
+      document.getElementById('nochmal-btn').classList.add('hidden');
+      document.getElementById('weitermixen-btn').classList.add('hidden');
+
+      resetSzene();
+
+      // -----------------------------------------------------------------------
+      // PHASE 1: Eiswürfel fallen ins Glas + erster Schuss Bacardi Rum
+      // -----------------------------------------------------------------------
+      markiereZutat(0); // Eis
+      setzeStatus('Eiswürfel ins Glas geben...');
+
+      const eisPositionen = [
+        { dx: -6, dy: 8 },
+        { dx: 1,  dy: 9 },
+        { dx: -3, dy: 2 },
+        { dx: 2,  dy: -3 }
+      ];
+
+      for (let i = 0; i < eisPositionen.length; i++) {
+        const ziel = eisPositionen[i];
+        szene.fallendesEis = { sichtbar: true, x: szene.glas.x + ziel.dx + 3, y: 42, rot: 0 };
+
+        await animiere(280, (t) => {
+          szene.fallendesEis.y = 42 + (szene.glas.y + ziel.dy - 42) * (t * t);
+        });
+
+        szene.fallendesEis.sichtbar = false;
+        szene.glas.eisWuerfel.push(ziel);
+
+        // Kleiner Glas-Wackel-Effekt beim Aufprall
+        await animiere(140, (t) => {
+          szene.glas.wackelX = Math.sin(t * Math.PI * 4) * 1.5;
+        });
+        szene.glas.wackelX = 0;
+        zeichneSzene();
+      }
+
+      await warte(300);
+
+      // Erster Schuss Bacardi Rum
+      markiereZutat(1); // Bacardi Rum
+      setzeStatus('Erster Schuss Bacardi Rum...');
+      szene.infoBanner = 'Bacardi Rum einschenken...';
+      await giesseBacardi(0.24, 750);
+
+      // -----------------------------------------------------------------------
+      // DER CLUE: Pause & Button "Weitermixen!"
+      // -----------------------------------------------------------------------
+      szene.infoBanner = 'Moment... da geht noch mehr!';
+      setzeStatus('Moment... da geht noch mehr! Klicke auf "Weitermixen!"');
+      zeichneSzene();
+
+      // Hier wartet das Programm zwingend auf den Klick des Users
+      await warteAufWeitermixenKlick();
+
+      // -----------------------------------------------------------------------
+      // PHASE 2: 4x hintereinander deutlich sichtbar Bacardi Rum nachschenken!
+      // -----------------------------------------------------------------------
+      const nachschenkTexte = [
+        '1/4: Bacardi nachschenken...',
+        '2/4: Noch ein Schuss Bacardi...',
+        '3/4: Sicher ist sicher...',
+        '4/4: Aller guten Dinge sind 4!'
+      ];
+      const zielPegel = [0.42, 0.60, 0.78, 0.93];
+
+      for (let i = 0; i < 4; i++) {
+        setzeStatus(nachschenkTexte[i]);
+        szene.infoBanner = nachschenkTexte[i];
+        zeichneSzene();
+
+        await giesseBacardi(zielPegel[i], 680);
+        await warte(320);
+      }
+
+      szene.infoBanner = '';
+      await stelleBacardiZurueck();
+      await warte(250);
+
+      // -----------------------------------------------------------------------
+      // PHASE 3: Nur ein ganz wenig Cola (winziger Spritzer)
+      // -----------------------------------------------------------------------
+      markiereZutat(2); // Cola
+      setzeStatus('Nur ein ganz wenig Cola...');
+      szene.infoBanner = 'Nur ein ganz wenig Cola...';
+      zeichneSzene();
+
+      szene.cola.aktiv = true;
+      const colaGiessX = szene.glas.x + 22;
+      const colaGiessY = szene.glas.y - 34;
+
+      // Cola-Flasche zum Glas heben
+      await animiere(450, (t) => {
+        const e = ease(t);
+        szene.cola.x = 186 + (colaGiessX - 186) * e;
+        szene.cola.y = 99 + (colaGiessY - 99) * e - Math.sin(t * Math.PI) * 6;
+      });
+
+      // Ganz kurz nach links kippen
+      await animiere(200, (t) => {
+        szene.cola.winkel = -ease(t) * 1.75;
+      });
+
+      // Winziger, kurzer Spritzer Cola
+      szene.strahl = {
+        sichtbar: true,
+        x1: colaGiessX - 17,
+        y1: colaGiessY - 7,
+        x2: szene.glas.x + 2,
+        y2: szene.glas.y - 10,
+        farbe: '#4a200d',
+        duenn: true
+      };
+
+      const startFarbe = szene.glas.farbe;
+      const zielFarbe = '#c98a4b'; // Leicht bräunlich-bernsteinfarben
+      await animiere(280, (t) => {
+        szene.glas.fuellstand = 0.93 + t * 0.04;
+        szene.glas.farbe = mischeFarben(startFarbe, zielFarbe, t);
+      });
+
+      szene.strahl.sichtbar = false;
+
+      // Cola-Flasche wieder aufrichten und zurückstellen
+      await animiere(200, (t) => {
+        szene.cola.winkel = -1.75 * (1 - ease(t));
+      });
+      await animiere(420, (t) => {
+        const e = ease(t);
+        szene.cola.x = colaGiessX + (186 - colaGiessX) * e;
+        szene.cola.y = colaGiessY + (99 - colaGiessY) * e;
+      });
+      szene.cola.aktiv = false;
+      szene.infoBanner = '';
+      zeichneSzene();
+
+      // -----------------------------------------------------------------------
+      // PHASE 4: Limettenstück landet am Glasrand
+      // -----------------------------------------------------------------------
+      markiereZutat(3); // 1 Limettenstück
+      setzeStatus('1 Limettenstück an den Glasrand...');
+
+      szene.fliegendeLimette = { sichtbar: true, x: 210, y: 112 };
+      const limZielX = szene.glas.x + 7;
+      const limZielY = szene.glas.y - 24;
+
+      await animiere(550, (t) => {
+        const e = ease(t);
+        szene.fliegendeLimette.x = 210 + (limZielX - 210) * e;
+        szene.fliegendeLimette.y = 112 + (limZielY - 112) * e - Math.sin(t * Math.PI) * 32;
+      });
+
+      szene.fliegendeLimette.sichtbar = false;
+      szene.glas.limette = true;
+      zeichneSzene();
+      await warte(250);
+
+      // -----------------------------------------------------------------------
+      // FINALE: Konfettiregen aus dem Glas + "Alles Gute, Nikola & zum Wohl"
+      // -----------------------------------------------------------------------
+      markiereZutat(-1);
+      setzeStatus('Alles Gute, Nikola & zum Wohl!');
+      document.getElementById('finale-overlay').classList.remove('hidden');
+      starteKonfetti();
+
+      // "Nochmal mixen"-Button einblenden
+      document.getElementById('nochmal-btn').classList.remove('hidden');
+      istAmMixen = false;
+    }
+
+    // =========================================================================
+    // 8. UI INITIALISIERUNG
+    // =========================================================================
+    function baueUI() {
+      // Linke Seitenleiste: genau 1 Eintrag ("Nikola Werni Spezial")
+      const cocktailListe = document.getElementById('cocktail-liste');
+      cocktailListe.innerHTML = '';
+
+      const btn = document.createElement('button');
+      btn.className = 'pixel-btn cocktail-aktiv w-full text-left px-3 py-3 bg-[#2c2033] text-[#f4ece1] text-[11px] leading-relaxed rounded flex items-center justify-between gap-2';
+      btn.innerHTML = `
+        <span>${COCKTAIL.name}</span>
+        <span class="inline-block w-3 h-3 border border-black shrink-0 bg-[#c98a4b]"></span>
+      `;
+      btn.addEventListener('click', () => {
+        if (!istAmMixen) {
+          setzeStatus('Nikola Werni Spezial ausgewählt – klicke auf "Mixen"!');
+        }
+      });
+      cocktailListe.appendChild(btn);
+
+      // Rechte Seitenleiste: Zutatenliste
+      const zutatenListe = document.getElementById('zutaten-liste');
+      zutatenListe.innerHTML = '';
+      COCKTAIL.zutaten.forEach((z, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between px-2.5 py-1.5 bg-[#19121e] border-2 border-[#3a2b42] rounded transition-all';
+        li.innerHTML = `
+          <span class="flex items-center gap-2">
+            <span class="inline-block w-3 h-3 border border-black shrink-0" style="background:${z.farbe}"></span>
+            <span>${idx + 1}. ${z.name}</span>
+          </span>
+          <span class="text-[#f5b942] text-lg shrink-0 ml-2">${z.menge}</span>
+        `;
+        zutatenListe.appendChild(li);
+      });
+    }
+
+    // Event-Listener nach dem Laden der Seite
+    window.addEventListener('load', () => {
+      baueUI();
+
+      document.getElementById('mixen-btn').addEventListener('click', starteMixAblauf);
+      document.getElementById('nochmal-btn').addEventListener('click', starteMixAblauf);
+
+      document.getElementById('weitermixen-btn').addEventListener('click', () => {
+        if (warteAufWeitermixen && weitermixenResolve) {
+          warteAufWeitermixen = false;
+          document.getElementById('weitermixen-btn').classList.add('hidden');
+          const r = weitermixenResolve;
+          weitermixenResolve = null;
+          r();
+        }
+      });
+
+      passeCanvasAn();
+    });
+
+    window.addEventListener('resize', passeCanvasAn);
+  </script>
+</body>
+</html>
